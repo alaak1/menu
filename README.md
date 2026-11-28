@@ -179,6 +179,10 @@ See [`PROGRESS.md`](PROGRESS.md) for the exact checks completed and external set
 - [Supabase database migrations](https://supabase.com/docs/guides/deployment/database-migrations)
 - [PGlite extensions for local PostgreSQL testing](https://pglite.dev/extensions/)
 
+## Planner dish picker
+
+When adding or replacing a planned meal, open **Dish** to search by dish name, description, or ingredient and filter by menu category. Results use ten-item server-side pages. Selecting a dish updates its default servings; you can adjust servings before saving.
+
 ## Branding
 
 The supplied MenuNest artwork is preserved in `assets/menunest-source.png`. Run `npx tsx scripts/create-icons.mts` to regenerate the launcher, adaptive foreground, welcome-screen, splash artwork, and favicon assets. The existing EAS project, slug, package identifiers, deep-link scheme, and persisted data keys remain stable so APK updates keep the current installation and account.

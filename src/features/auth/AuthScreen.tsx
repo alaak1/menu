@@ -161,6 +161,7 @@ export function AuthScreen() {
                   focusedField.current = null;
                 }}
                 returnKeyType="next"
+                blurOnSubmit={false}
                 submitBehavior="submit"
                 onSubmitEditing={() => setFocus('email')}
                 disableFullscreenUI
@@ -188,6 +189,7 @@ export function AuthScreen() {
                 focusedField.current = null;
               }}
               returnKeyType="next"
+              blurOnSubmit={false}
               submitBehavior="submit"
               onSubmitEditing={() => setFocus('password')}
               disableFullscreenUI

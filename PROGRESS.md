@@ -49,6 +49,14 @@
 
 ## Validation
 
+### Searchable planner dish picker
+
+- Replaced the planner's unfiltered dish dropdown with a dedicated picker for adding and replacing meals. Search covers dish names, descriptions, and ingredients, and category chips combine with the search. Search/category controls remain visible while results scroll.
+- Reused the existing server-side menu API for ten results per page, loading/error/empty feedback, and page resets when filters change. The selected dish is highlighted, and selection updates default servings before saving.
+- The add-meal form no longer loads the entire catalog for its picker; replacement loads just the current dish to display its title.
+- Corrected browser Next-field behavior in authentication by disabling the older automatic blur behavior explicitly, matching the existing native submit behavior.
+- TypeScript, ESLint, all 62 tests, and final web/Android/iOS production exports passed. The browser walkthrough passed against the isolated database, covering paging, combined ingredient search/category filters, empty results, selected dish/default servings, adding and replacing a planned meal, and the existing authentication and app workflows. Reviewed the mobile picker screenshot.
+
 ### MenuNest branding and menu pagination
 
 - Renamed the displayed application to MenuNest and used the user-supplied transparent house/bowl artwork for launcher icons, adaptive foreground, favicon, authentication/setup branding, and the menu welcome card. Preserved the original source image and added a repeatable asset generator.

@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Button, Field, Select, Sheet, T, useTask } from '../../components/ui';
 import type { FoodItem, MealSlot, PlannedMeal } from '../../types/models';
 import { SLOTS } from '../../types/models';
-import { useCatalog, useAction } from '../../hooks/data';
+import { useFoodDetail, useAction } from '../../hooks/data';
 import { useHousehold } from '../household/context';
 import { api } from '../../services/api';
 import { client, check } from '../../lib/supabase';
 import { addDays, parseDate, weekStart } from '../../utils/dates';
 import { WeekPicker } from './WeekPicker';
+import { DishPicker } from './DishPicker';
 type Props = {
   visible: boolean;
   onClose: () => void;
@@ -29,7 +30,8 @@ function AddMealForm({
   initialSlot = 'dinner',
   replace,
 }: Props) {
-  const catalog = useCatalog(!food);
+  const original = useFoodDetail(replace?.food_item_id ?? '');
+  const [chosen, setChosen] = useState<FoodItem>();
   const { household } = useHousehold();
   const { run, busy } = useTask();
   const [week, setWeek] = useState(initialWeek ?? weekStart()),
@@ -62,15 +64,12 @@ function AddMealForm({
       {food ? (
         <T kind="heading">{food.title}</T>
       ) : (
-        <Select
-          label="Dish"
-          value={foodId}
-          options={catalog.data?.foods.map((f) => ({ label: f.title, value: f.id })) ?? []}
-          onChange={(id) => {
-            setFoodId(id);
-            setServings(
-              String(catalog.data?.foods.find((f) => f.id === id)?.default_servings ?? 2),
-            );
+        <DishPicker
+          value={chosen ?? original.data?.foods[0]}
+          onChange={(dish) => {
+            setChosen(dish);
+            setFoodId(dish.id);
+            setServings(String(dish.default_servings));
           }}
         />
       )}

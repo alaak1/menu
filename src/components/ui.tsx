@@ -455,8 +455,14 @@ export function Sheet({
   visible,
   onClose,
   title,
+  toolbar,
   children,
-}: PropsWithChildren<{ visible: boolean; onClose: () => void; title: string }>) {
+}: PropsWithChildren<{
+  visible: boolean;
+  onClose: () => void;
+  title: string;
+  toolbar?: React.ReactNode;
+}>) {
   const { colors } = useTheme();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -487,6 +493,9 @@ export function Sheet({
             </T>
             <IconButton name="close" label="Close dialog" onPress={onClose} />
           </Row>
+          {toolbar ? (
+            <View style={{ paddingHorizontal: 24, paddingBottom: 18, gap: 12 }}>{toolbar}</View>
+          ) : null}
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ padding: 24, paddingTop: 0, gap: 18 }}

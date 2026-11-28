@@ -257,19 +257,15 @@ try {
   await page.getByRole('button', { name: 'Create an account', exact: true }).click();
   await page.getByLabel('Your name', { exact: true }).fill('Alex');
   await page.getByLabel('Your name', { exact: true }).press('Enter');
-  assert.equal(
-    await page
-      .getByLabel('Email address', { exact: true })
-      .evaluate((input) => input === document.activeElement),
-    true,
+  await page.waitForFunction(
+    (label) => document.activeElement?.getAttribute('aria-label') === label,
+    'Email address',
   );
   await page.getByLabel('Email address', { exact: true }).fill(user.email);
   await page.getByLabel('Email address', { exact: true }).press('Enter');
-  assert.equal(
-    await page
-      .getByLabel('Password', { exact: true })
-      .evaluate((input) => input === document.activeElement),
-    true,
+  await page.waitForFunction(
+    (label) => document.activeElement?.getAttribute('aria-label') === label,
+    'Password',
   );
   await page.getByLabel('Password', { exact: true }).fill('test-only-password');
   await page.setViewportSize({ width: 390, height: 430 });
@@ -283,11 +279,9 @@ try {
   await page.getByRole('button', { name: 'Welcome back', exact: true }).click();
   await page.getByLabel('Email address', { exact: true }).fill(user.email);
   await page.getByLabel('Email address', { exact: true }).press('Enter');
-  assert.equal(
-    await page
-      .getByLabel('Password', { exact: true })
-      .evaluate((input) => input === document.activeElement),
-    true,
+  await page.waitForFunction(
+    (label) => document.activeElement?.getAttribute('aria-label') === label,
+    'Password',
   );
   await page.getByLabel('Password', { exact: true }).fill('test-only-password');
   const loginButton = page.getByRole('button', { name: 'Sign in', exact: true });
@@ -447,10 +441,51 @@ try {
   assert.equal(await cards.count(), 1);
   await page.getByRole('button', { name: 'Unfavorite Paging dish 1', exact: true }).click();
   await page.getByText('No dishes found', { exact: true }).waitFor();
+  await page.getByText('Planner', { exact: true }).click();
+  await page.getByRole('button', { name: 'Add breakfast', exact: true }).click();
+  await page.getByRole('button', { name: 'Dish', exact: true }).click();
+  const picker = page.getByRole('dialog').last();
+  await picker.getByLabel('Search dishes', { exact: true }).waitFor();
+  await page.getByText('Page 1 of 3', { exact: true }).waitFor();
+  await picker.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByText('Page 2 of 3', { exact: true }).waitFor();
+  await picker.getByRole('button', { name: 'Breakfast', exact: true }).click();
+  await page.getByText('Page 1 of 3', { exact: true }).waitFor();
+  await picker.getByLabel('Search dishes', { exact: true }).fill('Saffron');
+  await page.getByText('1 dish found', { exact: true }).waitFor();
+  await picker.getByRole('button', { name: 'Dinner', exact: true }).click();
+  await page
+    .getByText('No dishes found. Try another search or category.', { exact: true })
+    .waitFor();
+  await picker.getByRole('button', { name: 'Breakfast', exact: true }).click();
+  await picker.getByRole('button', { name: 'Paging dish 1', exact: true }).waitFor();
+  await page.screenshot({ path: '.local/screenshots/planner-dish-picker.png', fullPage: true });
+  await picker.getByRole('button', { name: 'Paging dish 1', exact: true }).click();
+  assert.match(
+    await page.getByRole('button', { name: 'Dish', exact: true }).innerText(),
+    /Paging dish 1/,
+  );
+  assert.equal(await page.getByLabel('Servings', { exact: true }).inputValue(), '2');
+  await page.getByRole('button', { name: 'Add to planner', exact: true }).click();
+  await page.getByText('Paging dish 1', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Adjust or replace', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Dish', exact: true }).click();
+  await picker.getByLabel('Search dishes', { exact: true }).fill('Paging dish 23');
+  await picker.getByRole('button', { name: 'Paging dish 23', exact: true }).click();
+  await page.getByRole('button', { name: 'Save meal', exact: true }).click();
+  await page.getByText('Paging dish 23', { exact: true }).waitFor();
+  assert.equal(
+    (
+      await db.query(
+        "select m.id from public.planned_meals m join public.food_items f on f.id=m.food_item_id where m.slot='breakfast' and f.title='Paging dish 23'",
+      )
+    ).rows.length,
+    1,
+  );
   assert.deepEqual(errors, []);
   assert.equal(photos.size, 2);
   console.log(
-    'PASS: auth Next/Done navigation, login/signup short-viewport scrolling, sign-in, household creation, recipe and inline ingredient creation, photo compression/upload/private reads/copy, meal planning, serving aggregation, purchased-state persistence, independent manual items, recipe duplication, invitations, responsive layouts, dark theme, 10/10/5 meal pagination without full catalog downloads, ingredient search across pages and favorite filtering/removal.',
+    'PASS: auth Next/Done navigation, login/signup short-viewport scrolling, sign-in, household creation, recipe and inline ingredient creation, photo compression/upload/private reads/copy, meal planning, serving aggregation, purchased-state persistence, independent manual items, recipe duplication, invitations, responsive layouts, dark theme, 10/10/5 meal pagination without full catalog downloads, ingredient search across pages, favorite filtering/removal, and planner dish search/category filters with adding/replacing meals.',
   );
 } catch (error) {
   await page.screenshot({ path: '.local/screenshots/failure.png', fullPage: true });
