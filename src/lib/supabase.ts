@@ -29,7 +29,7 @@ function serviceError(error: { message: string; code?: string }): Error {
     return new Error('You do not have access to this household. Refresh or sign in again.');
   if (error.code === 'PGRST202' || error.code === 'PGRST205')
     return new Error(
-      'The Home Menu database migration needs to be applied. See the setup guide in README.md.',
+      'The MenuNest database migration needs to be applied. See the setup guide in README.md.',
     );
   return new Error(error.message);
 }

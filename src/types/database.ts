@@ -648,6 +648,16 @@ export type Database = {
       create_household: { Args: { p_name: string }; Returns: string };
       create_invitation: { Args: { p_household: string; p_email?: string }; Returns: string };
       ensure_week: { Args: { p_household: string; p_week: string }; Returns: string };
+      get_menu_page: {
+        Args: {
+          p_household: string;
+          p_page?: number;
+          p_search?: string;
+          p_category?: string;
+          p_favorites?: boolean;
+        };
+        Returns: Json;
+      };
       is_household_member: { Args: { p_household: string }; Returns: boolean };
       is_household_owner: { Args: { p_household: string }; Returns: boolean };
       remove_household_member: {

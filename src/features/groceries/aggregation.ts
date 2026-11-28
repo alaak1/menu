@@ -113,5 +113,5 @@ export function groceryText(
   const groups = categories
     .map((c) => ({ name: c.name, lines: lines.filter((l) => l.categoryId === c.id) }))
     .filter((g) => g.lines.length);
-  return `Home Menu · ${label}\n\n${groups.map((g) => `${g.name}\n${g.lines.map((l) => `${l.purchased ? '[x]' : '[ ]'} ${l.name} — ${formatQuantity(l.quantity, l.unit)}`).join('\n')}`).join('\n\n')}`;
+  return `MenuNest · ${label}\n\n${groups.map((g) => `${g.name}\n${g.lines.map((l) => `${l.purchased ? '[x]' : '[ ]'} ${l.name} — ${formatQuantity(l.quantity, l.unit)}`).join('\n')}`).join('\n\n')}`;
 }

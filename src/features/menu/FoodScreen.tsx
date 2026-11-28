@@ -18,9 +18,9 @@ import {
   useTask,
 } from '../../components/ui';
 import { FoodImage } from '../../components/FoodImage';
-import { useAction, useCatalog } from '../../hooks/data';
+import { useAction, useFoodDetail } from '../../hooks/data';
 import { useHousehold } from '../household/context';
-import { useFavorite } from './MenuScreen';
+import { useFavorite } from './useFavorite';
 import { useTheme } from '../../theme/ThemeProvider';
 import { AddMealSheet } from '../planner/AddMealSheet';
 import { client, check, unwrap } from '../../lib/supabase';
@@ -29,7 +29,7 @@ import { formatQuantity, scaleServings } from '../groceries/aggregation';
 import { discardUpload } from '../../services/images';
 export function FoodScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const query = useCatalog();
+  const query = useFoodDetail(id);
   const { household } = useHousehold();
   const { colors } = useTheme();
   const { run, busy, toast } = useTask();

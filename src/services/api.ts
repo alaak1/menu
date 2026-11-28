@@ -1,5 +1,5 @@
 import { client, unwrap, check } from '../lib/supabase';
-import type { Catalog, WeekData, MealSlot, Unit } from '../types/models';
+import type { Catalog, WeekData, MealSlot, Unit, MenuPage, MenuFilters } from '../types/models';
 import type { RecipeValues } from '../lib/validation';
 import {
   categoryOrder,
@@ -22,6 +22,75 @@ async function pages<T>(
   }
 }
 export const api = {
+  async menuPage(
+    h: string,
+    page: number,
+    filters: MenuFilters,
+    signal?: AbortSignal,
+  ): Promise<MenuPage> {
+    const request = client().rpc('get_menu_page', {
+      p_household: h,
+      p_page: page,
+      p_search: filters.search,
+      p_category: filters.category === 'all' ? undefined : filters.category,
+      p_favorites: filters.favorites,
+    });
+    return unwrap(await (signal ? request.abortSignal(signal) : request)) as unknown as MenuPage;
+  },
+  async menuCategories(h: string) {
+    const categories = await pages((from, to) =>
+      client()
+        .from('food_categories')
+        .select('*')
+        .eq('household_id', h)
+        .order('created_at')
+        .order('id')
+        .range(from, to),
+    );
+    return categoryOrder(categories, DEFAULT_FOOD_CATEGORIES);
+  },
+  async foodDetail(h: string, id: string): Promise<Catalog> {
+    const db = client();
+    const result = await db
+      .from('food_items')
+      .select('*')
+      .eq('household_id', h)
+      .eq('id', id)
+      .maybeSingle();
+    check(result);
+    if (!result.data)
+      return {
+        foods: [],
+        categories: [],
+        groceryCategories: [],
+        ingredients: [],
+        recipeIngredients: [],
+      };
+    const food = result.data;
+    const recipeIngredients = await pages((from, to) =>
+      db
+        .from('food_item_ingredients')
+        .select('*')
+        .eq('household_id', h)
+        .eq('food_item_id', id)
+        .order('id')
+        .range(from, to),
+    );
+    const ingredientIds = [...new Set(recipeIngredients.map((row) => row.ingredient_id))];
+    const [categories, ingredients] = await Promise.all([
+      db.from('food_categories').select('*').eq('household_id', h).eq('id', food.category_id),
+      ingredientIds.length
+        ? db.from('ingredients').select('*').eq('household_id', h).in('id', ingredientIds)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    return {
+      foods: [food],
+      categories: unwrap(categories),
+      groceryCategories: [],
+      ingredients: unwrap(ingredients),
+      recipeIngredients,
+    };
+  },
   async households() {
     return unwrap(await client().from('households').select('*').order('created_at'));
   },

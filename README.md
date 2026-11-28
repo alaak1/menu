@@ -1,4 +1,4 @@
-# Home Menu
+# MenuNest
 
 A shared household recipe book, weekly meal planner, and automatic grocery list. Built with Expo SDK 58, React Native, strict TypeScript, Expo Router, Supabase, TanStack Query, React Hook Form, and Zod. The application uses the configured Supabase project directly; there is no additional runtime backend or paid API.
 
@@ -47,7 +47,7 @@ The project's disabled automatic API access is accounted for with explicit grant
 
 ### Authentication settings
 
-Enable the Email provider in Supabase Auth. Keep email confirmation enabled for production, configure the Site URL to an address you control that explains returning to the app, and configure email delivery appropriate to your household. Registration shows a confirmation message; after confirming in email, return to Home Menu and sign in with email/password. Invitations require a confirmed email. Invitations use a pasted code, so they do not depend on deep-link configuration or paid email services.
+Enable the Email provider in Supabase Auth. Keep email confirmation enabled for production, configure the Site URL to an address you control that explains returning to the app, and configure email delivery appropriate to your household. Registration shows a confirmation message; after confirming in email, return to MenuNest and sign in with email/password. Invitations require a confirmed email. Invitations use a pasted code, so they do not depend on deep-link configuration or paid email services.
 
 Enable auth rate limits appropriate to the project. Expo Go supports the auth flow without custom native builds. There are no embedded demo credentials, automatic remote seed users, or service-role keys.
 
@@ -62,7 +62,7 @@ Enable auth rate limits appropriate to the project. Expo Go supports the auth fl
 
 ## Included functionality
 
-- Image-based food catalog; ingredient/title/description search; categories; shared favorites; details with scaled ingredient previews; create/edit/duplicate/delete recipes.
+- Image-based food catalog with server-side pages of ten recipes; ingredient/title/description search; categories; shared favorites; details with scaled ingredient previews; create/edit/duplicate/delete recipes.
 - Central ingredient catalog with case-insensitive uniqueness, default units, editable names/aisles, and protected deletion for referenced ingredients. Custom menu categories and grocery aisles.
 - Monday-based weekly planning with previous/current/next navigation, multiple dishes per slot/day, servings, replace/remove/duplicate meals, day duplication, previous-week copy, and confirmed week clearing.
 - Automatic grocery aggregation, grocery aisles, persistent checkboxes and progress, independent editable manual extras, text sharing, and optimistic checkbox/favorite updates with rollback.
@@ -140,6 +140,35 @@ This test intercepts **all** requests to the configured Supabase origin and exec
 
 ## Delivery status
 
+### Installable Android test APK
+
+The `preview` profile in `eas.json` creates an APK for installation directly on an Android phone. It is a standalone preview build, so it runs without Expo Go or a running Metro server. It uses the configured Supabase project over the internet.
+
+From PowerShell in this project directory:
+
+```powershell
+. .\scripts\use-local-node.ps1
+npx eas-cli@latest login
+npx eas-cli@latest init
+```
+
+Sign in to your Expo account (create one at expo.dev if needed), then create or link the MenuNest project when prompted. `init` writes the EAS project identifier into the app configuration.
+
+In that project's Expo dashboard, open **Project settings → Environment variables**. Add these two variables to the **preview** environment with **Plain text** visibility, using the exact public values already in your local `.env`:
+
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_KEY`
+
+The local `.env` is intentionally excluded from the build upload, so setting those cloud values is required. Then start the build:
+
+```powershell
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Allow EAS to generate an Android keystore when prompted. When the build finishes, open its APK download link on your phone, allow installation from that browser if Android asks, then install MenuNest. Sign in with your existing account to see the seeded household menu. For subsequent test APKs, run the same build command after making changes.
+
+The app is linked to the existing EAS project. Both public Supabase variables have been added to the EAS preview environment and verified against the local configuration. No cloud APK build has been started by the agent. Rebuild the APK after these changes to include the MenuNest name, logo, and pagination.
+
 See [`PROGRESS.md`](PROGRESS.md) for the exact checks completed and external setup still outstanding. Local tests and bundles do not substitute for applying the migration to the configured project and accepting gallery/camera behavior on your device.
 
 ## References
@@ -149,3 +178,7 @@ See [`PROGRESS.md`](PROGRESS.md) for the exact checks completed and external set
 - [Supabase Storage access control](https://supabase.com/docs/guides/storage/security/access-control)
 - [Supabase database migrations](https://supabase.com/docs/guides/deployment/database-migrations)
 - [PGlite extensions for local PostgreSQL testing](https://pglite.dev/extensions/)
+
+## Branding
+
+The supplied MenuNest artwork is preserved in `assets/menunest-source.png`. Run `npx tsx scripts/create-icons.mts` to regenerate the launcher, adaptive foreground, welcome-screen, splash artwork, and favicon assets. The existing EAS project, slug, package identifiers, deep-link scheme, and persisted data keys remain stable so APK updates keep the current installation and account.

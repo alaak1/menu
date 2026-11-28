@@ -1,0 +1,23 @@
+# Keep the development environment, credentials note and generated files out of cloud builds.
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+.env
+.env.*
+!.env.example
+Menu-app.txt
+*.tsbuildinfo
+*.log
+.DS_Store
+.local/
+supabase/.temp/
+expo-env.d.ts
+
+# The mobile runtime does not need source workbooks, import reports or database tooling.
+outputs/
+supabase/
+tests/
+scripts/
+vitest.config.mts

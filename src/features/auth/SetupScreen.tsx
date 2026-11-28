@@ -1,15 +1,16 @@
 import { View } from 'react-native';
-import { Card, Icon, PageHeader, Screen, T } from '../../components/ui';
+import { Card, PageHeader, Screen, T } from '../../components/ui';
+import { BrandLogo } from '../../components/BrandLogo';
 import { useTheme } from '../../theme/ThemeProvider';
 export function SetupScreen() {
   const { colors } = useTheme();
   return (
     <Screen>
       <View style={{ paddingVertical: 32, gap: 28 }}>
-        <Icon name="restaurant-outline" size={48} color={colors.accent} />
+        <BrandLogo size={72} />
         <PageHeader
           eyebrow="A little preparation"
-          title="Welcome to Home Menu"
+          title="Welcome to MenuNest"
           subtitle="Your recipes, a calmer week, and a grocery list that writes itself."
         />
         <Card>

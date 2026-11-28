@@ -304,7 +304,7 @@ function SettingsContent() {
         />
       </Card>
       <T kind="caption" style={{ textAlign: 'center', color: colors.muted }}>
-        HOME MENU · A place for good food and your people.{`\n`}Version 1.0.0
+        MENUNEST · A place for good food and your people.{`\n`}Version 1.0.0
       </T>
       <Sheet
         visible={sheet === 'households'}
@@ -333,7 +333,7 @@ function SettingsContent() {
               onPress={() =>
                 void run(() =>
                   Share.share({
-                    message: `Join ${household!.name} on Home Menu. Create an account, confirm your email, then paste this invitation code under “Join household”:\n\n${token}\n\nValid for seven days, single use.`,
+                    message: `Join ${household!.name} on MenuNest. Create an account, confirm your email, then paste this invitation code under “Join household”:\n\n${token}\n\nValid for seven days, single use.`,
                   }),
                 )
               }

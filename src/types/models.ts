@@ -88,6 +88,19 @@ export interface Catalog {
   ingredients: Ingredient[];
   recipeIngredients: RecipeIngredient[];
 }
+export interface MenuPage {
+  foods: FoodItem[];
+  total: number;
+  catalog_total: number;
+  page: number;
+  page_size: number;
+  page_count: number;
+}
+export interface MenuFilters {
+  search: string;
+  category: string;
+  favorites: boolean;
+}
 export interface WeekData {
   plan: WeeklyPlan | null;
   meals: PlannedMeal[];

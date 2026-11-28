@@ -29,7 +29,7 @@ function AddMealForm({
   initialSlot = 'dinner',
   replace,
 }: Props) {
-  const catalog = useCatalog();
+  const catalog = useCatalog(!food);
   const { household } = useHousehold();
   const { run, busy } = useTask();
   const [week, setWeek] = useState(initialWeek ?? weekStart()),

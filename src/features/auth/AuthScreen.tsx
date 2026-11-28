@@ -15,6 +15,7 @@ import {
   T,
   useTask,
 } from '../../components/ui';
+import { BrandLogo } from '../../components/BrandLogo';
 import { authSchema, loginSchema } from '../../lib/validation';
 import { client, check } from '../../lib/supabase';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -92,18 +93,8 @@ export function AuthScreen() {
       }}
     >
       <Row>
-        <View
-          style={{
-            padding: keyboardVisible ? 10 : 14,
-            borderRadius: 22,
-            backgroundColor: colors.accent,
-          }}
-        >
-          <Icon name="restaurant-outline" color={colors.white} size={keyboardVisible ? 20 : 26} />
-        </View>
-        <T kind="heading">
-          home menu<T style={{ color: colors.warm }}>.</T>
-        </T>
+        <BrandLogo size={keyboardVisible ? 40 : 56} />
+        <T kind="heading">MenuNest</T>
         {keyboardVisible ? (
           <>
             <View style={{ flex: 1 }} />

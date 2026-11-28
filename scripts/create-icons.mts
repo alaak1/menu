@@ -1,26 +1,74 @@
 import { chromium } from 'playwright';
-import { writeFile } from 'node:fs/promises';
-const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%"><path d="M224 444 512 208l288 236" fill="none" stroke="#FAF8ED" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M306 422v332c0 25 20 45 45 45h322c25 0 45-20 45-45V422" fill="none" stroke="#FAF8ED" stroke-width="48" stroke-linecap="round"/><path d="M466 480v108m-50-108v72c0 40 100 40 100 0v-72m-50 108v126" fill="none" stroke="#FAF8ED" stroke-width="30" stroke-linecap="round"/><path d="M612 462c-80 40-78 133 0 148 78-66 53-114 0-148Z" fill="#CCD8A9"/><path d="M612 500v214" fill="none" stroke="#FAF8ED" stroke-width="24" stroke-linecap="round"/></svg>`;
-await writeFile('assets/brand-mark.svg', mark);
+import { readFile, writeFile } from 'node:fs/promises';
+import { Buffer } from 'node:buffer';
+
+// Preserve the supplied artwork; only trim transparent margins and size each asset.
+const source = await readFile('assets/menunest-source.png');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 try {
-  const page = await browser.newPage({
-    viewport: { width: 1024, height: 1024 },
-    deviceScaleFactor: 1,
-  });
-  await page.setContent(
-    `<style>html,body{margin:0;width:100%;height:100%;background:#586B36}</style>${mark}`,
-  );
-  await page.screenshot({ path: 'assets/icon.png' });
-  await page.setContent(
-    `<style>html,body{margin:0;width:100%;height:100%;background:transparent}svg{transform:scale(.78)}</style>${mark}`,
-  );
-  await page.screenshot({ path: 'assets/android-icon-foreground.png', omitBackground: true });
-  await page.setViewportSize({ width: 64, height: 64 });
-  await page.setContent(
-    `<style>html,body{margin:0;width:100%;height:100%;background:#586B36}</style>${mark}`,
-  );
-  await page.screenshot({ path: 'assets/favicon.png' });
+  const page = await browser.newPage();
+  // tsx preserves function names using this helper in serialized browser callbacks.
+  await page.evaluate('globalThis.__name = (value) => value');
+  const assets = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let left = image.width,
+      top = image.height,
+      right = 0,
+      bottom = 0;
+    for (let y = 0; y < image.height; y++) {
+      for (let x = 0; x < image.width; x++) {
+        if (pixels[(y * image.width + x) * 4 + 3] > 0) {
+          left = Math.min(left, x);
+          top = Math.min(top, y);
+          right = Math.max(right, x);
+          bottom = Math.max(bottom, y);
+        }
+      }
+    }
+    const width = right - left + 1,
+      height = bottom - top + 1;
+    function render(size: number, coverage: number, background?: string) {
+      const target = document.createElement('canvas');
+      target.width = target.height = size;
+      const ctx = target.getContext('2d')!;
+      if (background) {
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, size, size);
+      }
+      const scale = (size * coverage) / Math.max(width, height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(
+        image,
+        left,
+        top,
+        width,
+        height,
+        (size - width * scale) / 2,
+        (size - height * scale) / 2,
+        width * scale,
+        height * scale,
+      );
+      return target.toDataURL('image/png').split(',')[1];
+    }
+    return {
+      'logo.png': render(1024, 0.96),
+      'icon.png': render(1024, 0.84, '#F6F4ED'),
+      'android-icon-foreground.png': render(1024, 0.6),
+      'splash-icon.png': render(1024, 0.84),
+      'favicon.png': render(64, 0.9, '#F6F4ED'),
+    };
+  }, source.toString('base64'));
+  for (const [name, data] of Object.entries(assets)) {
+    await writeFile(`assets/${name}`, Buffer.from(data, 'base64'));
+  }
 } finally {
   await browser.close();
 }

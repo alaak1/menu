@@ -1,4 +1,4 @@
-# Home Menu implementation progress
+# MenuNest implementation progress
 
 ## Plan
 
@@ -25,7 +25,7 @@
 - Added light/dark/system themes, bundled fonts, original app branding, responsive layouts, accessible controls, skeletons, empty states, and feedback.
 - Created and tested the complete SQL migration, grants, RLS, scoped relational constraints, transactional RPCs, private Storage policies, and generated PostgreSQL-derived database types.
 - Added README setup/migration/use/testing instructions and a non-destructive public-key connection diagnostic.
-- User supplied `.env`; checked key presence/type without printing values. The live API is reachable and reports `PGRST202` (the household RPC has not been installed).
+- User supplied `.env`; checked key presence/type without printing values. The initial missing-schema error was subsequently resolved when the base migration was installed; the live database and import are verified below.
 - Added a workspace-local Node 24 runtime for the machine's otherwise unsupported Node 20; `scripts/use-local-node.ps1` selects it without changing the system installation.
 - Imported the user-supplied `Home Menu - Starter Meals.xlsx` into the existing Dahuff household through the already authenticated, linked Supabase CLI. No local database password note was read or used.
 - Validated all 100 meals, 103 reusable ingredients, and 514 recipe ingredient rows. Exact filename-stem matching found 83 images in the supplied images folder, with no ambiguous matches. The 17 meals without photos use the existing placeholder.
@@ -49,12 +49,29 @@
 
 ## Validation
 
+### MenuNest branding and menu pagination
+
+- Renamed the displayed application to MenuNest and used the user-supplied transparent house/bowl artwork for launcher icons, adaptive foreground, favicon, authentication/setup branding, and the menu welcome card. Preserved the original source image and added a repeatable asset generator.
+- Kept the existing EAS project, slug, package identifiers, deep-link scheme, and local persistence keys so an APK update retains the installation and account.
+- Menu browsing now requests ten recipes per page through `get_menu_page`, with Previous/Next controls, matching totals, stable ordering, and page resets when searching/filtering. Ingredient/title/description search, categories, and favorites are applied before paging.
+- Recipe details request only the selected recipe and its ingredients; quick planner additions from Menu no longer request the full catalog.
+- Deployed `202611280002_menu_pagination.sql` using the authenticated CLI. A SELECT-only live verification found ten pages of ten recipes, covering all 100 distinct seeded meals without overlap.
+- TypeScript, ESLint, all 62 tests, and final web/Android/iOS production exports passed. Browser integration passed against an isolated migrated database, including 10/10/5 pagination, no full-catalog downloads from Menu, cross-page ingredient search, favorite filtering/removal, and the auth short-viewport/Next/Done checks.
+- Reviewed the supplied logo, generated icon, mobile menu branding, and auth short-viewport screenshots. A new APK build/install is required for the launcher name and icon; no cloud APK build was started.
+
+### Android preview APK setup
+
+- Added an EAS `preview` profile for an installable standalone APK with Node 24 and the EAS preview environment.
+- Added `.easignore` to exclude environment files, the local credentials note, local tooling, generated exports, workbook/import outputs, and database scripts from cloud build uploads.
+- Documented Expo login/project linking, the two required public Supabase variables in EAS, the APK build command, signing prompts, and device installation in README.
+- The existing EAS project is linked, and both public Supabase variables were added to the preview environment and verified against local configuration. The actual cloud APK build remains a user step; no cloud build was started.
+
 ### Authentication keyboard layout
 
 - Added opt-in Android keyboard avoidance to the shared screen used by login and signup, alongside the existing iOS handling.
 - Compact authentication branding and hide the introductory copy while the native keyboard is open. Keep forms scrollable and reveal the password/submit area after keyboard or content-size changes.
 - Added name-to-email-to-password Next navigation, Done submission, native keyboard dismissal, field blur/ref integration, and disabled Android full-screen input editing.
-- Validation in progress. Physical keyboard overlap on a device remains an acceptance check.
+- TypeScript, lint, all 53 tests and web/Android/iOS bundles passed. Browser short-viewport checks were prepared but their run was interrupted. Physical keyboard overlap on a device remains an acceptance check.
 
 ### Native startup fix
 

@@ -70,6 +70,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const errors: string[] = [];
 const photos = new Map<string, Buffer>();
+const requests: string[] = [];
 page.on('pageerror', (error) => errors.push(error.message));
 const identifier = (name: string) => {
   if (!/^[a-z_][a-z_0-9]*$/.test(name)) throw new Error('Invalid test API identifier');
@@ -79,6 +80,7 @@ await page.route(`${apiOrigin}/**`, async (route) => {
   const request = route.request(),
     url = new URL(request.url()),
     method = request.method();
+  requests.push(`${method}:${url.pathname}`);
   const headers = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': '*',
@@ -367,10 +369,88 @@ try {
   await page.getByText('What sounds good?', { exact: true }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   await page.screenshot({ path: '.local/screenshots/menu-desktop.png', fullPage: true });
+  // Fill only the isolated fixture database, then verify paging through the real UI.
+  const household = (await db.query<{ id: string }>('select id from public.households')).rows[0].id;
+  const category = (
+    await db.query<{ id: string }>(
+      "select id from public.food_categories where household_id=$1 and name='Breakfast'",
+      [household],
+    )
+  ).rows[0].id;
+  const aisle = (
+    await db.query<{ id: string }>(
+      'select id from public.grocery_categories where household_id=$1 limit 1',
+      [household],
+    )
+  ).rows[0].id;
+  const ingredient = (
+    await db.query<{ id: string }>(
+      "insert into public.ingredients(household_id,name,grocery_category_id) values($1,'Saffron',$2) returning id",
+      [household, aisle],
+    )
+  ).rows[0].id;
+  for (let i = 1; i <= 23; i++) {
+    const food = (
+      await db.query<{ id: string }>(
+        "insert into public.food_items(household_id,category_id,title,created_at,is_favorite) values($1,$2,$3,'2020-01-01'::timestamptz + $4 * interval '1 minute',$5) returning id",
+        [household, category, `Paging dish ${i}`, i, i === 1],
+      )
+    ).rows[0].id;
+    if (i === 1)
+      await db.query(
+        "insert into public.food_item_ingredients(household_id,food_item_id,ingredient_id,quantity,unit) values($1,$2,$3,1,'g')",
+        [household, food, ingredient],
+      );
+  }
+  requests.length = 0;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`http://127.0.0.1:${port}/`);
+  await page.getByText('Page 1 of 3', { exact: true }).first().waitFor();
+  const cards = page.getByRole('button', { name: /^View / });
+  assert.equal(await cards.count(), 10);
+  const firstPage = await cards.allTextContents();
+  assert.equal(
+    await page.getByRole('button', { name: 'Previous', exact: true }).first().isDisabled(),
+    true,
+  );
+  assert.equal(
+    requests.some((r) =>
+      /^GET:\/rest\/v1\/(food_items|ingredients|food_item_ingredients)$/.test(r),
+    ),
+    false,
+  );
+  await page.getByRole('button', { name: 'Next', exact: true }).first().click();
+  await page.getByText('Page 2 of 3', { exact: true }).first().waitFor();
+  assert.equal(await cards.count(), 10);
+  assert.equal(
+    (await cards.allTextContents()).some((text) => firstPage.includes(text)),
+    false,
+  );
+  await page.getByRole('button', { name: 'Next', exact: true }).first().click();
+  await page.getByText('Page 3 of 3', { exact: true }).first().waitFor();
+  assert.equal(await cards.count(), 5);
+  assert.equal(
+    await page.getByRole('button', { name: 'Next', exact: true }).first().isDisabled(),
+    true,
+  );
+  await page.screenshot({ path: '.local/screenshots/menu-pagination.png', fullPage: true });
+  await page.getByLabel('Find your next favorite', { exact: true }).fill('Saffron');
+  await page.getByText('Page 1 of 1', { exact: true }).waitFor();
+  assert.equal(await cards.count(), 1);
+  await page.getByRole('button', { name: 'View Paging dish 1', exact: true }).waitFor();
+  await page.getByLabel('Find your next favorite', { exact: true }).fill('');
+  await page.getByText('Page 1 of 3', { exact: true }).first().waitFor();
+  await page.getByRole('button', { name: 'Next', exact: true }).first().click();
+  await page.getByText('Page 2 of 3', { exact: true }).first().waitFor();
+  await page.getByRole('button', { name: 'Show favorites', exact: true }).click();
+  await page.getByText('Page 1 of 1', { exact: true }).waitFor();
+  assert.equal(await cards.count(), 1);
+  await page.getByRole('button', { name: 'Unfavorite Paging dish 1', exact: true }).click();
+  await page.getByText('No dishes found', { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   assert.equal(photos.size, 2);
   console.log(
-    'PASS: auth Next/Done navigation, login/signup short-viewport scrolling, sign-in, household creation, recipe and inline ingredient creation, photo compression/upload/private reads/copy, meal planning, serving aggregation, purchased-state persistence, independent manual items, recipe duplication, invitations, responsive layouts and dark theme.',
+    'PASS: auth Next/Done navigation, login/signup short-viewport scrolling, sign-in, household creation, recipe and inline ingredient creation, photo compression/upload/private reads/copy, meal planning, serving aggregation, purchased-state persistence, independent manual items, recipe duplication, invitations, responsive layouts, dark theme, 10/10/5 meal pagination without full catalog downloads, ingredient search across pages and favorite filtering/removal.',
   );
 } catch (error) {
   await page.screenshot({ path: '.local/screenshots/failure.png', fullPage: true });
