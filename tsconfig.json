@@ -1,0 +1,17 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true
+  },
+  "exclude": ["node_modules", ".local", "dist"],
+  "include": [
+    "app/**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/**/*.ts",
+    "scripts/**/*.mts",
+    "*.mts",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
+}

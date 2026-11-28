@@ -1,0 +1,20 @@
+{
+  "broken_image_links": 0,
+  "bucket_is_private": true,
+  "categories": {
+    "Breakfast": 20,
+    "Desserts": 10,
+    "Dinner": 20,
+    "Drinks": 5,
+    "Lunch": 30,
+    "Snacks": 15
+  },
+  "household": "Dahuff",
+  "image_objects": 83,
+  "ingredient_rows": 514,
+  "ingredients": 103,
+  "meals": 100,
+  "meals_without_ingredients": 0,
+  "with_images": 83,
+  "without_images": 17
+}

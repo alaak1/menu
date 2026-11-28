@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Home Menu",
+    "slug": "home-menu",
+    "scheme": "homemenu",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.homemenu.app"
+    },
+    "android": {
+      "package": "com.homemenu.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#F6F4ED"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo for your household recipes.",
+          "cameraPermission": "Take a photo for your household recipes.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-image",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
